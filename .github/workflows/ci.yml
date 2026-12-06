@@ -25,6 +25,8 @@ jobs:
       - name: Test
         working-directory: backend
         run: pytest
+      - name: Build backend image
+        run: docker build -t mwca-api:ci -f backend/Dockerfile backend
 
   frontend:
     runs-on: ubuntu-latest
@@ -39,3 +41,14 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: Build frontend image
+        run: docker build -t mwca-frontend:ci -f frontend/Dockerfile frontend
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose -f infra/docker-compose.yml config --quiet
